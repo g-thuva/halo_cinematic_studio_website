@@ -215,7 +215,7 @@ export function PackagesExplorer() {
                 "────────────────────────────",
                 `Hello HALO Team! I would like to request a custom quote for our upcoming ${currentMeta.label} event. Could you please share available packages and options?`,
                 "",
-                "_Sent via halocinematicstudio.com_",
+                "_Sent via halostudio.lk_",
               ].join("\n"),
             )}
             target="_blank"
@@ -358,7 +358,7 @@ export function PackagesExplorer() {
                       "────────────────────────────",
                       `Hello HALO Team! I am viewing your official studio brochure for "${activeFlyer.title}". Could you please share detailed inclusions, date availability, and booking steps?`,
                       "",
-                      "_Sent via halocinematicstudio.com_",
+                      "_Sent via halostudio.lk_",
                     ].join("\n"),
                   )}
                   target="_blank"

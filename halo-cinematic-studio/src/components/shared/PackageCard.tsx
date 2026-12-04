@@ -31,7 +31,7 @@ export function PackageCard({
     "────────────────────────────",
     "Hello HALO Team! I am interested in booking this package for our upcoming event. Could you please check availability and guide me through the booking process?",
     "",
-    "_Sent via halocinematicstudio.com_",
+    "_Sent via halostudio.lk_",
   ];
 
   const whatsappEnquiryUrl = whatsappUrl(whatsappEnquiryLines.join("\n"));
