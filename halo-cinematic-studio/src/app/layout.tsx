@@ -29,25 +29,6 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  keywords: [
-    "wedding photography",
-    "wedding cinematography",
-    "puberty ceremony",
-    "documentary filming",
-    "music videos",
-    "video editing",
-    "custom photo frames",
-    "Nelliady",
-    "Nelliady, Sri Lanka",
-    "Sri Lanka",
-  ],
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} | Capture every precious moment`,
-    description: siteConfig.description,
-    images: [{ url: siteConfig.logo.src, width: siteConfig.logo.width, height: siteConfig.logo.height }],
-  },
 };
 
 export const viewport: Viewport = {
@@ -58,7 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const localBusinessJsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Photographer",
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
@@ -70,7 +51,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       addressLocality: "Nelliady",
       addressCountry: "LK",
     },
-    areaServed: "Sri Lanka",
   };
 
   return (
@@ -78,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col bg-white text-[#141414]">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }}
         />
         <a
           href="#main"
