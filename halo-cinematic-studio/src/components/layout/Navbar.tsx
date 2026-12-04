@@ -8,8 +8,7 @@ import { cn, isActivePath } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import { MobileMenu } from "./MobileMenu";
 import { Container } from "@/components/ui/Container";
-import { MessageCircle } from "lucide-react";
-import { whatsappUrl } from "@/config/site";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/shared/SocialIcons";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -55,7 +54,7 @@ export function Navbar() {
                       className={cn(
                         "group relative inline-flex items-center py-2 text-[12px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 xl:text-[13px]",
                         active
-                          ? "text-[#F51420]"
+                          ? "text-[#E50919]"
                           : "text-white/65 hover:text-white",
                       )}
                     >
@@ -63,7 +62,7 @@ export function Navbar() {
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute inset-x-0 -bottom-1 h-px origin-left bg-[#F51420] transition-transform duration-300",
+                          "absolute inset-x-0 -bottom-1 h-px origin-left bg-[#E50919] transition-transform duration-300",
                           active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                         )}
                       />
@@ -82,13 +81,31 @@ export function Navbar() {
               {siteConfig.cta.label}
             </Link>
             <a
-              href={whatsappUrl()}
+              href="https://www.facebook.com/share/18G3kQ7vff/"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with HALO on WhatsApp"
-              className="grid size-10 place-items-center rounded-full border border-white/15 text-white/60 transition-colors hover:border-[#F51420] hover:text-white"
+              aria-label="Visit HALO on Facebook"
+              className="grid size-10 place-items-center rounded-full border border-[#E50919] text-[#E50919] transition-all hover:bg-[#E50919] hover:text-white hover:scale-105"
             >
-              <MessageCircle className="size-4" aria-hidden />
+              <FacebookIcon className="size-4 shrink-0" />
+            </a>
+            <a
+              href="https://www.instagram.com/halo_cinematic_studio?psln=MWZ5cnQ4eGNmcGowaQ=="
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit HALO on Instagram"
+              className="grid size-10 place-items-center rounded-full border border-[#E50919] text-[#E50919] transition-all hover:bg-[#E50919] hover:text-white hover:scale-105"
+            >
+              <InstagramIcon className="size-4 shrink-0" />
+            </a>
+            <a
+              href="https://www.tiktok.com/@tharsan_offcl?_r=1&_t=ZS-9BOC640Df3U"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit HALO on TikTok"
+              className="grid size-10 place-items-center rounded-full border border-[#E50919] text-[#E50919] transition-all hover:bg-[#E50919] hover:text-white hover:scale-105"
+            >
+              <TikTokIcon className="size-4 shrink-0" />
             </a>
           </div>
 

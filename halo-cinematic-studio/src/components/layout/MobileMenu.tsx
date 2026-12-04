@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, MessageCircle, Phone, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/shared/SocialIcons";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { siteConfig, whatsappUrl } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { cn, isActivePath } from "@/lib/utils";
 import { useBodyScrollLock, useFocusTrap } from "@/lib/hooks";
 import { Logo } from "@/components/shared/Logo";
@@ -57,7 +58,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
         aria-controls={panelId}
         aria-haspopup="dialog"
         aria-label="Open menu"
-        className="grid size-10 place-items-center rounded-full border border-white/20 bg-transparent text-white transition-colors hover:border-[#D90B17] hover:text-[#F51420]"
+        className="grid size-10 place-items-center rounded-full border border-white/20 bg-transparent text-white transition-colors hover:border-[#E50919] hover:text-[#E50919]"
       >
         <Menu className="size-5" aria-hidden />
       </button>
@@ -88,7 +89,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
                       type="button"
                       onClick={close}
                       aria-label="Close menu"
-                      className="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-[#D90B17] hover:text-[#F51420]"
+                      className="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-[#E50919] hover:text-[#E50919]"
                     >
                       <X className="size-5" aria-hidden />
                     </button>
@@ -96,7 +97,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
 
                   {/* Navigation Links */}
                   <div className="flex flex-1 flex-col overflow-y-auto px-6 py-8">
-                    <p className="mb-7 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F51420]">Navigation</p>
+                    <p className="mb-7 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E50919]">Navigation</p>
                     <nav aria-label="Mobile menu links">
                       <ul className="space-y-1">
                         {siteConfig.nav.map((item, i) => {
@@ -110,13 +111,13 @@ export function MobileMenu({ pathname }: { pathname: string }) {
                                 className={cn(
                                   "flex items-center justify-between border-b border-white/10 px-0 py-4 text-[clamp(1.7rem,7vw,2.7rem)] font-serif transition-colors",
                                   active
-                                    ? "text-[#F51420]"
-                                    : "text-white hover:text-[#F51420]",
+                                    ? "text-[#E50919]"
+                                    : "text-white hover:text-[#E50919]",
                                 )}
                               >
                                 <span>{item.label}</span>
                                 {active ? (
-                                  <span className="size-2 rounded-full bg-[#D90B17]" />
+                                  <span className="size-2 rounded-full bg-[#E50919]" />
                                 ) : null}
                               </Link>
                             </li>
@@ -126,31 +127,51 @@ export function MobileMenu({ pathname }: { pathname: string }) {
                     </nav>
 
                     {/* CTAs */}
-                    <div className="mt-auto space-y-3 border-t border-white/10 pt-6">
-                      <Link
-                        href={siteConfig.cta.href}
-                        onClick={close}
-                        className="hero-nav-cta flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold uppercase tracking-[0.14em] text-white"
-                      >
-                        {siteConfig.cta.label}
-                      </Link>
-
-                      <div className="grid grid-cols-2 gap-3 pt-2">
+                    <div className="mt-auto space-y-2.5 border-t border-white/10 pt-5">
+                      <div className="grid grid-cols-2 gap-2">
+                        <Link
+                          href={siteConfig.cta.href}
+                          onClick={close}
+                          className="hero-nav-cta flex h-11 w-full items-center justify-center rounded-full text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                        >
+                          {siteConfig.cta.label}
+                        </Link>
                         <a
                           href={`tel:${siteConfig.contact.phoneIntl}`}
-                          className="flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 text-xs font-medium text-white transition-colors hover:border-[#F51420]"
+                          className="flex h-11 items-center justify-center gap-1.5 rounded-full border border-white/20 text-xs font-medium text-white transition-colors hover:border-[#D90B17]"
                         >
                           <Phone className="size-3.5" />
                           <span>Call Studio</span>
                         </a>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 pt-1">
                         <a
-                          href={whatsappUrl()}
+                          href="https://www.facebook.com/share/18G3kQ7vff/"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex h-11 items-center justify-center gap-2 rounded-full border border-white/20 text-xs font-medium text-white transition-colors hover:border-[#F51420]"
+                          className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#E50919] text-xs font-medium text-[#E50919] transition-colors hover:bg-[#E50919] hover:text-white"
                         >
-                          <MessageCircle className="size-3.5" />
-                          <span>WhatsApp</span>
+                          <FacebookIcon className="size-3.5 shrink-0" />
+                          <span>Facebook</span>
+                        </a>
+                        <a
+                          href="https://www.instagram.com/halo_cinematic_studio?psln=MWZ5cnQ4eGNmcGowaQ=="
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#E50919] text-xs font-medium text-[#E50919] transition-colors hover:bg-[#E50919] hover:text-white"
+                        >
+                          <InstagramIcon className="size-3.5 shrink-0" />
+                          <span>Instagram</span>
+                        </a>
+                        <a
+                          href="https://www.tiktok.com/@tharsan_offcl?_r=1&_t=ZS-9BOC640Df3U"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#E50919] text-xs font-medium text-[#E50919] transition-colors hover:bg-[#E50919] hover:text-white"
+                        >
+                          <TikTokIcon className="size-3.5 shrink-0" />
+                          <span>TikTok</span>
                         </a>
                       </div>
                     </div>

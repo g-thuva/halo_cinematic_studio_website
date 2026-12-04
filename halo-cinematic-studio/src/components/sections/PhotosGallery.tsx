@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, ChevronLeft, ChevronRight, Maximize2, Sparkles, X } from "lucide-react";
 import {
   photoCollections,
   studioPhotos,
@@ -11,16 +12,24 @@ import {
 } from "@/data/photos";
 import { useBodyScrollLock, useFocusTrap } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
-import { PhotoCard } from "@/components/shared/PhotoCard";
 import { QueryParamSync } from "@/components/shared/QueryParamSync";
-import { whatsappUrl } from "@/config/site";
+
+const noopSubscribe = () => () => {};
+const useIsClient = () =>
+  useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
 
 export function PhotosGallery() {
+  const isClient = useIsClient();
   const [activeCollection, setActiveCollection] =
     useState<PhotoCollection>("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const touchStartX = useRef<number | null>(null);
 
   const handleCollectionParam = useCallback((value: string) => {
     const match = photoCollections.find(
@@ -66,164 +75,221 @@ export function PhotosGallery() {
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
         stepPhoto(1);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedPhoto, stepPhoto]);
+  }, [selectedPhoto, stepPhoto, handleClose]);
 
   return (
     <div>
       <QueryParamSync name="collection" onValue={handleCollectionParam} />
 
-      {/* Filter pills */}
-      <div
-        role="tablist"
-        aria-label="Filter photo archive by collection"
-        className="mb-10 flex flex-wrap items-center gap-3 border-b border-[rgba(20,20,20,0.06)] pb-6"
-      >
-        {photoCollections.map((collection) => {
-          const isActive = collection === activeCollection;
-          const count =
-            collection === "All"
-              ? studioPhotos.length
-              : studioPhotos.filter((p) => p.category === collection).length;
+      {/* ── Unified Single-Box Segmented Filter (No Individual Boxes, No Count Numbers) ── */}
+      <div className="mb-10 sm:mb-12 flex justify-center">
+        <div
+          role="tablist"
+          aria-label="Filter photo archive by collection"
+          className="inline-flex items-center p-1 sm:p-1.5 bg-[#FAF7F1] border border-[#D8CFC1] rounded-full max-w-full overflow-x-auto no-scrollbar shadow-xs"
+        >
+          {photoCollections.map((collection) => {
+            const isActive = collection === activeCollection;
 
-          return (
-            <button
-              key={collection}
-              role="tab"
-              type="button"
-              aria-selected={isActive}
-              onClick={() => {
-                setActiveCollection(collection);
-                setSelectedId(null);
-              }}
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-200",
-                isActive
-                  ? "btn-grad text-white shadow-md shadow-[rgba(217,11,23,0.28)]"
-                  : "border border-[rgba(20,20,20,0.08)] bg-white text-[#141414] hover:border-[#D90B17] hover:text-[#B50812]",
-              )}
-            >
-              <span>{collection}</span>
-              <span
+            return (
+              <button
+                key={collection}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveCollection(collection);
+                  setSelectedId(null);
+                }}
                 className={cn(
-                  "inline-flex size-5 items-center justify-center rounded-full text-[10px] font-bold",
+                  "shrink-0 whitespace-nowrap cursor-pointer px-4 sm:px-6 py-2 text-xs sm:text-sm tracking-wide transition-all duration-200 rounded-full",
                   isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-[#FFF1F2] text-[#B50812]",
+                    ? "bg-[#D71920] text-white font-semibold shadow-xs"
+                    : "text-[#716B64] font-medium hover:text-[#171716] hover:bg-[#EEE9DF]/70",
                 )}
               >
-                {count}
-              </span>
-            </button>
-          );
-        })}
+                {collection}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Photos Grid */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filtered.map((photo) => (
-          <PhotoCard
+      {/* ── Editorial 3-Column Photography Grid (Sample SS Style) ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-7">
+        {filtered.map((photo, i) => (
+          <div
             key={photo.id}
-            photo={photo}
-            onSelect={(p) => setSelectedId(p.id)}
-            sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 94vw"
-          />
+            onClick={() => setSelectedId(photo.id)}
+            className="group relative aspect-[4/3] w-full overflow-hidden rounded-none border border-[#D8CFC1] bg-[#171716] shadow-xs transition-all duration-500 hover:-translate-y-1 hover:border-[#D71920] hover:shadow-xl cursor-pointer"
+          >
+            {/* The Authentic Photography Frame */}
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              priority={i < 6}
+              sizes="(min-width: 1280px) 30vw, (min-width: 640px) 46vw, 95vw"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+
+            {/* Cinematic Gradient Vignette Overlay on Hover */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+            {/* Top Bar Badges */}
+            <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+              <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-[10px] font-bold uppercase tracking-wider text-white bg-[#D71920] px-2.5 py-1 rounded-none shadow-sm">
+                {photo.category}
+              </span>
+              <span
+                aria-hidden
+                className="grid size-8 place-items-center rounded-none bg-white/90 text-[#171716] opacity-0 shadow-md backdrop-blur-xs transition-all duration-300 group-hover:opacity-100 group-hover:scale-105"
+              >
+                <Maximize2 className="size-4 text-[#D71920]" />
+              </span>
+            </div>
+
+            {/* Bottom Caption Overlay */}
+            <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-left opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+              <h3
+                style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                className="text-base sm:text-lg font-medium text-white tracking-tight leading-snug line-clamp-1 drop-shadow-sm"
+              >
+                {photo.title}
+              </h3>
+              <p className="mt-1 text-xs text-[#D8CFC1]/90 flex items-center gap-1.5">
+                <Sparkles className="size-3 text-[#D71920]" />
+                <span>{photo.subtitle}</span>
+              </p>
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* Accessible Fullscreen Modal Lightbox */}
-      {selectedPhoto ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={selectedPhoto.title}
-          ref={dialogRef}
-          className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          onClick={handleClose}
-        >
-          <div
-            className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-[24px] bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Top Bar */}
-            <div className="flex items-center justify-between border-b border-[rgba(20,20,20,0.08)] px-6 py-4">
-              <div>
-                <p className="text-xs font-semibold text-[#B50812]">
-                  {selectedPhoto.category}
-                </p>
-                <h3
-                  style={{ fontFamily: "'Playfair Display', serif" }}
-                  className="text-lg font-semibold text-[#141414]"
+      {/* ── Fullscreen Immersive High-Resolution Lightbox Modal with Back Button ── */}
+      {isClient && selectedPhoto
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedPhoto.title}
+              ref={dialogRef}
+              className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-black/95 p-2 sm:p-4 backdrop-blur-xl select-none"
+              onClick={handleClose}
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                const start = touchStartX.current;
+                const end = e.changedTouches[0]?.clientX;
+                if (start !== null && end !== undefined && Math.abs(end - start) > 40) {
+                  stepPhoto(end < start ? 1 : -1);
+                }
+                touchStartX.current = null;
+              }}
+            >
+              {/* Top Control Bar with Back Button, Counter, and Close Button */}
+              <header className="absolute top-0 inset-x-0 z-50 flex items-center justify-between p-3 sm:p-6 bg-gradient-to-b from-black/85 via-black/40 to-transparent pointer-events-auto">
+                {/* Back Button (Requested by User) */}
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Back to photo gallery"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 bg-black/60 hover:bg-[#D71920] text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer rounded-none text-xs sm:text-sm font-semibold tracking-wide shadow-md active:scale-95 group"
                 >
-                  {selectedPhoto.title}
-                </h3>
-              </div>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={handleClose}
-                aria-label="Close dialog"
-                className="grid size-10 place-items-center rounded-full border border-[rgba(20,20,20,0.08)] bg-white text-[#141414] transition-colors hover:border-[#D90B17] hover:text-[#D90B17]"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
+                  <ArrowLeft className="size-4 sm:size-5 transition-transform duration-200 group-hover:-translate-x-1" />
+                  <span>Back</span>
+                </button>
 
-            {/* Image viewer */}
-            <div className="relative min-h-[380px] max-h-[65vh] flex-1 bg-[#141414]">
-              <Image
-                src={selectedPhoto.src}
-                alt={selectedPhoto.alt}
-                fill
-                priority
-                className="object-contain p-2"
-                sizes="(min-width: 1024px) 896px, 94vw"
-              />
+                {/* Photo Counter */}
+                <div className="px-3 py-1.5 bg-black/60 border border-white/10 backdrop-blur-md text-[11px] sm:text-xs text-[#D8CFC1] tracking-widest uppercase font-mono">
+                  {selectedIndex + 1} / {filtered.length}
+                </div>
 
-              {/* Prev / Next buttons */}
+                {/* Close Button */}
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close dialog"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 bg-black/60 text-white/90 hover:bg-[#D71920] hover:text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer rounded-none text-xs sm:text-sm font-semibold tracking-wide shadow-md active:scale-95"
+                >
+                  <X className="size-4 sm:size-5" />
+                  <span className="hidden sm:inline">Close</span>
+                </button>
+              </header>
+
+              {/* Prev / Next Navigation Buttons Floating on Sides */}
               {filtered.length > 1 ? (
                 <>
                   <button
                     type="button"
-                    onClick={() => stepPhoto(-1)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepPhoto(-1);
+                    }}
                     aria-label="Previous photo"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-white/90 text-[#141414] shadow-md backdrop-blur-sm transition-transform hover:scale-110 hover:text-[#D90B17]"
+                    className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-50 grid size-11 sm:size-12 place-items-center bg-black/60 text-white/90 hover:bg-[#D71920] hover:text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer rounded-none shadow-lg active:scale-95"
                   >
-                    <ChevronLeft className="size-6" />
+                    <ChevronLeft className="size-6 sm:size-7" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => stepPhoto(1)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepPhoto(1);
+                    }}
                     aria-label="Next photo"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 grid size-11 place-items-center rounded-full bg-white/90 text-[#141414] shadow-md backdrop-blur-sm transition-transform hover:scale-110 hover:text-[#D90B17]"
+                    className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-50 grid size-11 sm:size-12 place-items-center bg-black/60 text-white/90 hover:bg-[#D71920] hover:text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer rounded-none shadow-lg active:scale-95"
                   >
-                    <ChevronRight className="size-6" />
+                    <ChevronRight className="size-6 sm:size-7" />
                   </button>
                 </>
               ) : null}
-            </div>
 
-            {/* Bottom info & WhatsApp enquiry bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[rgba(20,20,20,0.08)] bg-[#FFF1F2] px-6 py-4">
-              <p className="text-sm text-[#5F5A5A]">{selectedPhoto.subtitle}</p>
-              <a
-                href={whatsappUrl(
-                  `Hello HALO CINEMATIC STUDIO! I am enquiring about the ${selectedPhoto.title} (${selectedPhoto.category}) shown in your gallery.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-grad inline-flex h-10 items-center gap-2 rounded-xl px-5 text-xs font-semibold text-white"
+              {/* Full Image Main Stage (Edge to Edge, High Resolution) */}
+              <div
+                className="relative w-full h-[calc(100vh-130px)] sm:h-[calc(100vh-140px)] max-w-[96vw] flex items-center justify-center my-auto pt-14 pb-14"
+                onClick={(e) => e.stopPropagation()}
               >
-                <span>Enquire About This Frame</span>
-                <ArrowRight className="size-3.5" />
-              </a>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <Image
+                  src={selectedPhoto.src}
+                  alt={selectedPhoto.alt}
+                  fill
+                  priority
+                  className="object-contain"
+                  sizes="96vw"
+                />
+              </div>
+
+              {/* Floating Bottom Caption (No Enquire Button, No Nelliady) */}
+              <footer className="absolute bottom-3 inset-x-0 z-50 mx-auto max-w-xl text-center px-4 py-2 sm:py-2.5 bg-black/70 backdrop-blur-md border border-white/10 pointer-events-none rounded-none shadow-lg">
+                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-[#D71920]">
+                  {selectedPhoto.category}
+                </p>
+                <h3
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  className="text-sm sm:text-base md:text-lg font-normal text-[#FAF7F1] tracking-tight leading-snug"
+                >
+                  {selectedPhoto.title}
+                </h3>
+                {selectedPhoto.subtitle ? (
+                  <p className="text-[11px] sm:text-xs text-[#D8CFC1]/80 mt-0.5">
+                    {selectedPhoto.subtitle}
+                  </p>
+                ) : null}
+              </footer>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

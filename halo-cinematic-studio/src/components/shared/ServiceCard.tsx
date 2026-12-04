@@ -1,51 +1,57 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Service } from "@/data/services";
-import { cn, pad2 } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export function ServiceCard({
   service,
-  index,
   href,
   className,
 }: {
   service: Service;
-  index: number;
+  index?: number;
   href?: string;
   className?: string;
 }) {
   const Icon = service.icon;
   const body = (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <span className="text-xs font-semibold text-[#B50812]">
-          {pad2(index + 1)} · {service.category}
+      {/* Top Row: Clean Category Heading & Discipline Icon (No Border Boxes) */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#716B64] transition-colors duration-300 group-hover:text-[#171716]">
+          {service.category}
         </span>
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF1F2] text-[#D90B17] transition-colors duration-300 group-hover:bg-[#D90B17] group-hover:text-white">
-          <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden />
+        <span className="text-[#D71920] transition-all duration-300 group-hover:text-[#171716] group-hover:scale-110">
+          <Icon className="size-6" strokeWidth={1.8} aria-hidden />
         </span>
       </div>
 
+      {/* Title: Red Color Text by default, transitions to Rich Charcoal on hover */}
       <h3
-        style={{ fontFamily: "'Playfair Display', serif" }}
-        className="mt-5 text-xl font-semibold text-[#141414] transition-colors group-hover:text-[#D90B17]"
+        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+        className="mt-6 text-2xl font-normal leading-[1.22] text-[#D71920] transition-colors duration-300 group-hover:text-[#171716]"
       >
         {service.title}
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-[#5F5A5A]">{service.description}</p>
 
+      {/* Description */}
+      <p className="mt-3.5 text-sm leading-relaxed text-[#716B64]">{service.description}</p>
+
+      {/* Bottom Action: Rich Charcoal on hover */}
       {href ? (
-        <span className="mt-auto flex items-center justify-between border-t border-[rgba(20,20,20,0.06)] pt-4 text-xs font-medium text-[#141414] transition-colors group-hover:text-[#D90B17]">
-          <span>Explore Service</span>
-          <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
+        <div className="mt-auto pt-7 border-t border-[#D8CFC1] flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#716B64] transition-colors duration-300 group-hover:text-[#171716]">
+          <span>Explore Discipline</span>
+          <span className="grid size-8 place-items-center rounded-full bg-[#EEE9DF] border border-[#D8CFC1] text-[#171716] transition-all duration-300 group-hover:bg-[#171716] group-hover:text-[#FAF7F1] group-hover:border-[#171716] group-hover:translate-x-1">
+            <ArrowRight className="size-3.5" />
+          </span>
+        </div>
       ) : null}
     </>
   );
 
   const classes = cn(
-    "group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-[20px] border border-[rgba(20,20,20,0.08)] bg-white p-6 shadow-xs",
-    "transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(217,11,23,0.14)] hover:border-[rgba(217,11,23,0.28)]",
+    "group relative flex h-full min-h-[270px] flex-col overflow-hidden rounded-[24px] border border-[#D8CFC1] bg-[#FAF7F1] p-7 shadow-xs",
+    "transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-[#171716]/40",
     className,
   );
 

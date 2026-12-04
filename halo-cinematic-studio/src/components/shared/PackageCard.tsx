@@ -1,132 +1,146 @@
-import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, FileImage, MessageCircle, Sparkles } from "lucide-react";
 import type { StudioPackage } from "@/data/packages";
 import { getCategoryMeta } from "@/data/packages";
-import { cn, pad2 } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { whatsappUrl } from "@/config/site";
 
 export function PackageCard({
   pkg,
-  index,
-  showCategoryBadge = false,
+  onViewFlyer,
 }: {
   pkg: StudioPackage;
-  index: number;
+  index?: number;
   showCategoryBadge?: boolean;
+  onViewFlyer?: (flyerImage: string, title: string) => void;
 }) {
   const categoryMeta = getCategoryMeta(pkg.category);
-  // Preview membership and visual emphasis are separate concerns: only the
-  // package explicitly labelled "Most Popular" receives the red treatment.
-  const isFeatured = pkg.tierLabel === "Most Popular";
-  const whatsappEnquiryUrl = whatsappUrl(
-    `Hello HALO CINEMATIC STUDIO! I am interested in the ${pkg.name} package (${pkg.priceDisplay}). Could you please share booking availability?`
-  );
+  const isFeatured = pkg.featured;
+  
+  const whatsappEnquiryLines = [
+    "📸 *HALO CINEMATIC STUDIO*",
+    "*Package Booking Enquiry*",
+    "────────────────────────────",
+    "",
+    "📦 *Selected Package Details*",
+    `• *Package:* ${pkg.name}`,
+    `• *Category:* ${categoryMeta.label}`,
+    `• *Investment:* ${pkg.priceDisplay}`,
+    ...(pkg.subline ? [`• *Coverage:* ${pkg.subline}`] : []),
+    "",
+    "────────────────────────────",
+    "Hello HALO Team! I am interested in booking this package for our upcoming event. Could you please check availability and guide me through the booking process?",
+    "",
+    "_Sent via halocinematicstudio.com_",
+  ];
+
+  const whatsappEnquiryUrl = whatsappUrl(whatsappEnquiryLines.join("\n"));
 
   return (
     <article
       className={cn(
-        "relative flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[20px] p-6 transition-all duration-300 sm:p-8",
+        "group relative flex h-full flex-col justify-between rounded-2xl border bg-[#FAF7F1] p-6 sm:p-7 transition-all duration-300 shadow-xs hover:-translate-y-1 hover:shadow-xl",
         isFeatured
-          ? "card-popular shadow-[0_16px_40px_rgba(217,11,23,0.32)]"
-          : "card bg-white border border-[rgba(20,20,20,0.08)] shadow-[0_12px_32px_rgba(217,11,23,0.07)] hover:border-[rgba(217,11,23,0.32)] hover:shadow-[0_16px_36px_rgba(217,11,23,0.16)]",
+          ? "border-[#D71920] ring-1 ring-[#D71920]/30"
+          : "border-[#D8CFC1] hover:border-[#D71920]",
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-medium">
-          <span className={isFeatured ? "text-white/80" : "text-[#B50812]"}>
-            {pad2(index + 1)}
-          </span>
-          <span aria-hidden className={isFeatured ? "text-white/40" : "text-[rgba(20,20,20,0.15)]"}>
-            /
-          </span>
-          <span className={isFeatured ? "text-white/90" : "text-[#5F5A5A]"}>
-            {showCategoryBadge ? categoryMeta.shortLabel : pkg.tierLabel}
-          </span>
+      <div>
+        {/* Tier & Category with '|' separator */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1 text-[#D71920]">
+              {isFeatured ? <Sparkles className="size-3 text-[#D71920]" /> : null}
+              <span>{pkg.tierLabel}</span>
+            </span>
+            <span className="text-[#D8CFC1]" aria-hidden="true">
+              |
+            </span>
+            <span className="text-[#716B64] font-medium">
+              {categoryMeta.shortLabel}
+            </span>
+          </div>
+
+          {pkg.flyerImage && onViewFlyer ? (
+            <button
+              type="button"
+              onClick={() => onViewFlyer(pkg.flyerImage!, pkg.name)}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#716B64] hover:text-[#D71920] transition-colors cursor-pointer"
+            >
+              <FileImage className="size-3.5 text-[#D71920]" />
+              <span>View Flyer</span>
+            </button>
+          ) : null}
         </div>
 
-        <span
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold",
-            isFeatured
-              ? "bg-white text-[#B50812]"
-              : "bg-[#FFF1F2] text-[#B50812]",
-          )}
+        {/* Package Name */}
+        <h3
+          style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+          className="mt-3.5 text-2xl sm:text-[28px] font-medium text-[#171716] tracking-tight leading-snug group-hover:text-[#D71920] transition-colors"
         >
-          {pkg.tierLabel}
-        </span>
-      </div>
+          {pkg.name}
+        </h3>
 
-      <h3
-        style={{ fontFamily: "'Playfair Display', serif" }}
-        className={cn(
-          "mt-4 text-2xl font-semibold leading-tight",
-          isFeatured ? "text-white" : "text-[#141414]",
-        )}
-      >
-        {pkg.name}
-      </h3>
+        {/* Subline / Coverage */}
+        {pkg.subline ? (
+          <p className="mt-1 text-xs text-[#716B64] font-medium leading-relaxed">
+            {pkg.subline}
+          </p>
+        ) : null}
 
-      {pkg.subline ? (
-        <p className={cn("mt-1.5 text-xs font-normal", isFeatured ? "text-white/80" : "text-[#5F5A5A]")}>
-          {pkg.subline}
-        </p>
-      ) : null}
-
-      <div
-        className={cn(
-          "my-5 border-y py-4",
-          isFeatured ? "border-white/20" : "border-[rgba(20,20,20,0.08)]",
-        )}
-      >
-        <p
-          style={{ fontFamily: "'Playfair Display', serif" }}
-          className={cn(
-            "text-3xl font-semibold tracking-tight",
-            isFeatured ? "text-white" : "text-[#D90B17]",
-          )}
-        >
-          {pkg.priceDisplay}
-        </p>
-      </div>
-
-      <ul className="mb-5 flex-1 space-y-3 text-sm leading-relaxed">
-        {pkg.highlights.map((item) => (
-          <li
-            key={item}
-            className={cn(
-              "flex items-start gap-2.5",
-              isFeatured ? "text-white/95" : "text-[#5F5A5A]",
-            )}
+        {/* Price Section — Red Color Text (No Solid Red Background) */}
+        <div className="my-4 border-y border-[#D8CFC1]/70 py-3">
+          <p
+            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            className="text-3xl sm:text-[34px] font-bold tracking-tight text-[#D71920]"
           >
-            <Check
-              className={cn("mt-0.5 size-4 shrink-0", isFeatured ? "text-white" : "text-[#D90B17]")}
-              aria-hidden
-            />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
+            {pkg.priceDisplay}
+          </p>
+        </div>
 
-      {pkg.notes ? (
-        <p className={cn("mb-5 text-xs leading-relaxed", isFeatured ? "text-white/80" : "text-[#5F5A5A]")}>
-          {pkg.notes}
-        </p>
-      ) : null}
+        {/* Highlights List — Readable, Crisp Typography */}
+        <ul className="space-y-3 text-xs sm:text-[13px] text-[#171716] leading-relaxed mb-6">
+          {pkg.highlights.map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[#D71920]/10 mt-0.5">
+                <Check className="size-3 text-[#D71920]" aria-hidden="true" />
+              </span>
+              <span className="text-[#2B2927] font-normal leading-snug">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-      <div className="mt-auto pt-2">
+      {/* Action Buttons */}
+      <div className="mt-auto border-t border-[#D8CFC1]/70 pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <a
           href={whatsappEnquiryUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-medium transition-all",
-            isFeatured
-              ? "bg-white text-[#B50812] hover:bg-[#FFF1F2]"
-              : "btn-grad text-white shadow-xs",
-          )}
+          className="flex-1 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#D71920] text-white text-xs sm:text-sm font-semibold hover:bg-[#b5141a] transition-all shadow-xs active:scale-[0.99] cursor-pointer"
         >
+          <MessageCircle className="size-4" />
           <span>Enquire on WhatsApp</span>
-          <ArrowRight className="size-4" />
         </a>
+
+        {pkg.flyerImage && onViewFlyer ? (
+          <button
+            type="button"
+            onClick={() => onViewFlyer(pkg.flyerImage!, pkg.name)}
+            className="inline-flex h-11 items-center justify-center gap-1.5 px-3.5 rounded-xl border border-[#D8CFC1] bg-white text-[#716B64] hover:text-[#D71920] hover:border-[#D71920] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <FileImage className="size-3.5 text-[#D71920]" />
+            <span>Flyer</span>
+          </button>
+        ) : null}
+
+        <Link
+          href={`/contact?category=${pkg.category}&package=${pkg.slug}#booking`}
+          className="inline-flex h-11 items-center justify-center gap-1.5 px-3.5 rounded-xl border border-[#D8CFC1] bg-white text-[#171716] hover:text-[#D71920] hover:border-[#D71920] text-xs font-semibold transition-colors"
+        >
+          <span>Book</span>
+          <ArrowRight className="size-3.5" />
+        </Link>
       </div>
     </article>
   );

@@ -1,61 +1,68 @@
 export type HeroSlide = {
   id: string;
   image: string;
-  filmImage: string;
   alt: string;
+  title: string;
   category: string;
-  caption: string;
-  timecode: string;
+  tabLabel: string;
 };
 
 /**
- * One place to swap the opening gallery images later. The film stills reuse
- * the studio's supplied photographs until a licensed reel is available.
+ * 6 Hero slides showcasing HALO Studio master wedding and preshoot photography:
+ * 1. slide-01.jpg (Dila-3 (2).JPG) - Signature Traditional Couple with Garland
+ * 2. slide-02.jpg (13.jpg) - Newlywed Bridal Portrait
+ * 3. slide-03.jpg (DSC05900.jpg) - Auspicious Temple Ceremony
+ * 4. slide-04.jpg (17.jpg) - Candid Celebration Joy
+ * 5. slide-05.jpg (11.jpg) - Heritage Wedding Vows
+ * 6. cover-10.jpg (10.jpg (1).jpeg) - Sunset Beach Intimacy
  */
 export const heroSlides: HeroSlide[] = [
   {
-    id: "halo-01",
-    image: "/images/photos/wedding-couple-03.jpg",
-    filmImage: "/images/photos/wedding-couple-01.jpg",
-    alt: "Groom places a necklace on the bride during their wedding ceremony",
-    category: "Signature wedding story",
-    caption: "The feeling in every frame.",
-    timecode: "00:18:42",
+    id: "slide-1",
+    image: "/images/hero/slide-01.jpg",
+    alt: "HALO Cinematic Studio - Traditional Sri Lankan Tamil Wedding Couple",
+    title: "The feeling in every frame.",
+    category: "Signature Ceremony",
+    tabLabel: "Ceremony",
   },
   {
-    id: "halo-02",
-    image: "/images/photos/wedding-couple-01.jpg",
-    filmImage: "/images/photos/wedding-couple-04.jpg",
-    alt: "Bride in a red sari stands beside the groom in white wedding attire",
-    category: "Wedding portraits",
-    caption: "A day held in colour.",
-    timecode: "00:24:16",
+    id: "slide-2",
+    image: "/images/hero/slide-02.jpg",
+    alt: "HALO Cinematic Studio - Newlywed Couple Portrait",
+    title: "A day held in colour.",
+    category: "Wedding Portraits",
+    tabLabel: "Portraits",
   },
   {
-    id: "halo-03",
-    image: "/images/photos/wedding-couple-04.jpg",
-    filmImage: "/images/photos/wedding-couple-02.jpg",
-    alt: "Groom embraces the bride in front of a floral wedding backdrop",
-    category: "Ceremony moments",
-    caption: "Where every detail becomes memory.",
-    timecode: "00:31:08",
+    id: "slide-3",
+    image: "/images/hero/slide-03.jpg",
+    alt: "HALO Cinematic Studio - Auspicious Ceremony Rituals",
+    title: "Where every detail becomes memory.",
+    category: "Sacred Rituals",
+    tabLabel: "Rituals",
   },
   {
-    id: "halo-04",
-    image: "/images/photos/wedding-couple-02.jpg",
-    filmImage: "/images/photos/wedding-couple-03.jpg",
-    alt: "Bride and groom wearing flower garlands smile at each other",
-    category: "Cinematic films",
-    caption: "A moving portrait of your people.",
-    timecode: "00:42:27",
+    id: "slide-4",
+    image: "/images/hero/slide-04.jpg",
+    alt: "HALO Cinematic Studio - Wedding Celebration and Joy",
+    title: "A moving portrait of your people.",
+    category: "Celebrations",
+    tabLabel: "Joy",
   },
   {
-    id: "halo-05",
-    image: "/images/photos/wedding-couple-03.jpg",
-    filmImage: "/images/photos/wedding-couple-01.jpg",
-    alt: "Groom places a necklace on the bride during their wedding ceremony",
-    category: "The quiet in between",
-    caption: "The moments you almost miss.",
-    timecode: "00:49:03",
+    id: "slide-5",
+    image: "/images/hero/slide-05.jpg",
+    alt: "HALO Cinematic Studio - Bride and Groom Heritage Portrait",
+    title: "Stories to hold forever.",
+    category: "Heritage Vows",
+    tabLabel: "Heritage",
+  },
+  {
+    id: "slide-cover",
+    image: "/images/hero/cover-10.jpg",
+    alt: "HALO Cinematic Studio - Signature Ocean Sunset Preshoot Cover",
+    title: "Real Moments, Carefully Made.",
+    category: "Sunset Preshoot",
+    tabLabel: "Sunset",
   },
 ];

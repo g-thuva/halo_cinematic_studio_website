@@ -1,8 +1,10 @@
 import { Hero } from "@/components/sections/Hero";
-import { AboutPreview } from "@/components/sections/AboutPreview";
-import { PackagesPreview } from "@/components/sections/PackagesPreview";
-import { PhotosPreview } from "@/components/sections/PhotosPreview";
-import { ContactCTA } from "@/components/sections/ContactCTA";
+import {
+  StudioStory,
+  EditorialServices,
+  EditorialPortfolio,
+  StudioApproach,
+} from "@/components/sections/EditorialHome";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { createMetadata } from "@/lib/metadata";
 
@@ -16,11 +18,13 @@ export const metadata = createMetadata({
 export default function HomePage() {
   return (
     <PageTransition>
-      <Hero />
-      <AboutPreview />
-      <PackagesPreview />
-      <PhotosPreview />
-      <ContactCTA />
+      <div className="home-editorial">
+        <Hero />
+        <StudioStory />
+        <EditorialServices />
+        <EditorialPortfolio />
+        <StudioApproach />
+      </div>
     </PageTransition>
   );
 }
