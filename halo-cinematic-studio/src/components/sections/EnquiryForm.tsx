@@ -191,7 +191,7 @@ export function EnquiryForm() {
       `"${values.message.trim()}"`,
       "",
       "────────────────────────────",
-      "_Sent via halocinematicstudio.com_",
+      "_Sent via halostudio.lk_",
     ];
 
     const url = whatsappUrl(lines.join("\n"));

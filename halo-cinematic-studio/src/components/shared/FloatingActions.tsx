@@ -7,7 +7,7 @@ const defaultWhatsAppMessage = [
   "────────────────────────────",
   "Hello HALO Team! I am visiting your website and would like to enquire about your photography and cinematography services.",
   "",
-  "_Sent via halocinematicstudio.com_",
+  "_Sent via halostudio.lk_",
 ].join("\n");
 
 export function FloatingActions() {

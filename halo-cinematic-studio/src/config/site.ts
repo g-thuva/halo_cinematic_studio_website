@@ -16,8 +16,8 @@ export const siteConfig = {
   motto: "Every moment deserves to be remembered.",
   description:
     "HALO CINEMATIC STUDIO — Wedding photography and cinematic films crafted with feeling in Nelliady, Sri Lanka.",
-  /** Set this to the production domain once deployed (used for metadata). */
-  url: "https://halocinematicstudio.com",
+  /** Primary HTTPS hostname used for metadata and sitemap URLs. */
+  url: "https://halostudio.lk",
   themeColor: "#ffffff",
 
   logo: {
